@@ -22,8 +22,8 @@ update VERSION:
     #!/usr/bin/env bash
     set -euo pipefail
     sed -i 's/standardebooks==[^"]*/standardebooks=={{VERSION}}/' nix/uv/pyproject.toml
-    cd nix/uv && nix-shell -p uv python313 --run \
-        'UV_PYTHON_DOWNLOADS=never uv lock --upgrade-package standardebooks --python "$(command -v python3.13)"'
+    cd nix/uv && nix-shell -p uv python314 --run \
+        'UV_PYTHON_DOWNLOADS=never uv lock --upgrade-package standardebooks --python "$(command -v python3.14)"'
     cd "$(git rev-parse --show-toplevel)"
     nix build .#se
     ./result/bin/se -v
