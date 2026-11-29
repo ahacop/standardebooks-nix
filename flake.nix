@@ -269,9 +269,7 @@
             	# makes delta pair lines like `git --word-diff`.
             	word-diff-regex = .
             	max-line-distance = 1.0
-            	# A paragraph of SE text is one line. This pager has no -S, so
-            	# less wraps the line even when the user's LESS has -S.
-            	pager = ${pkgs.less}/bin/less -FiRwX
+            	pager = ${pkgs.less}/bin/less -FiRwX -+S
 
             [delta "interactive"]
             	keep-plus-minus-markers = false
