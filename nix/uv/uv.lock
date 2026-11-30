@@ -12,6 +12,19 @@ wheels = [
 ]
 
 [[package]]
+name = "beautifulsoup4"
+version = "4.15.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "soupsieve" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/43/65/318323f98dbee45d42dff61d8f047181bc6f2268a9068cfad035a46be5af/beautifulsoup4-4.15.0.tar.gz", hash = "sha256:288e3ca7d54b06f2ac191970bc275c1939cb46d450b255bf6718b04aa37ab4f7", size = 632571, upload-time = "2026-06-07T16:44:20.453Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/88/c6/92fcd42f1ba33e1184263f25bfabf3d27c383410470f169e4b8163bf9c17/beautifulsoup4-4.15.0-py3-none-any.whl", hash = "sha256:d6f88de62e1d4e38ecb1077eb9724cd0eff29d2a08ca16a401e9b9e93f117cf9", size = 109924, upload-time = "2026-06-07T16:44:21.566Z" },
+]
+
+[[package]]
 name = "cairocffi"
 version = "1.7.1"
 source = { registry = "https://pypi.org/simple" }
@@ -196,6 +209,15 @@ wheels = [
 ]
 
 [[package]]
+name = "docutils"
+version = "0.23"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/39/a4/5180d9afc57e8fca05601dd652bdff19604c218814037fe90ffc7625a50a/docutils-0.23.tar.gz", hash = "sha256:746f5060322511280a1e50eb76846ed6bf2342984b2ac04dc42caa1a8d78799e", size = 2303823, upload-time = "2026-05-27T17:41:06.934Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/32/91/30151a39f7570f448ed84529390628a651d7f27c87d73c9b887f8189695e/docutils-0.23-py3-none-any.whl", hash = "sha256:25d013af9bf23bc1c7b2b093dff4208166c53a94786c9e447808335ef1185fea", size = 634701, upload-time = "2026-05-27T17:40:58.442Z" },
+]
+
+[[package]]
 name = "encutils"
 version = "1.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -217,6 +239,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/a5/d3/8650919bc3c7c6e90ee3fa7fd618bf373cbbe55dff043bd67353dbb20cd8/ftfy-6.3.1.tar.gz", hash = "sha256:9b3c3d90f84fb267fe64d375a07b7f8912d817cf86009ae134aa03e1819506ec", size = 308927, upload-time = "2024-10-26T00:50:35.149Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ab/6e/81d47999aebc1b155f81eca4477a616a70f238a2549848c38983f3c22a82/ftfy-6.3.1-py3-none-any.whl", hash = "sha256:7c70eb532015cd2f9adb53f101fb6c7945988d023a085d127d1573dc49dd0083", size = 44821, upload-time = "2024-10-26T00:50:33.425Z" },
+]
+
+[[package]]
+name = "genshi"
+version = "0.7.12"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/75/07/66dcb3df7b3995b692ada621ef3cb8cca98da74bd7a1f1758e8fa0fff706/genshi-0.7.12.tar.gz", hash = "sha256:4bca21a5a2515dabf985176be897a5b3b624626b4a9fcb648720b7c5fab71627", size = 238399, upload-time = "2026-10-26T17:00:08.389Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/03/49/af26aa9b8fbeec9d0aea2142320f1282009090b56bd6b4053629fd0c63e4/genshi-0.7.12-py3-none-any.whl", hash = "sha256:81a7852f935eaa317d4c55a15c12286e995c94f1ce9d1088bbce8690ac76c61b", size = 180011, upload-time = "2026-10-26T17:00:06.948Z" },
 ]
 
 [[package]]
@@ -653,6 +684,20 @@ wheels = [
 ]
 
 [[package]]
+name = "rst2html5"
+version = "2.0.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "docutils" },
+    { name = "genshi" },
+    { name = "pygments" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/bb/82/a85a9664cced2dce7b9d8895f6cace6c2501072a320342d7edcb6d7ce295/rst2html5-2.0.1.tar.gz", hash = "sha256:309998c85fab028f2fcb01a2ccdc886db0afc4398262e795a02ea9c4d0f32ae9", size = 21894, upload-time = "2024-01-06T21:53:05.874Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/68/11/af7dbae566c6601595be0ccfad50d397a94b491532d6d2abf0aff5b852b4/rst2html5-2.0.1-py3-none-any.whl", hash = "sha256:755f97255475ffc3f81e87ebe4bc1a182ffd52b753897045098e997e455651cd", size = 20200, upload-time = "2024-01-06T21:53:03.577Z" },
+]
+
+[[package]]
 name = "selenium"
 version = "4.53.0"
 source = { registry = "https://pypi.org/simple" }
@@ -715,6 +760,15 @@ wheels = [
 ]
 
 [[package]]
+name = "soupsieve"
+version = "4.1.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/82/77/d59ca6aa338bdd8d880234d15b7c466cb176e44502899a9df81ba2e13cd0/soupsieve-4.1.3.tar.gz", hash = "sha256:13f70186c8f40bf8d0ff7bbab09a18fb149600b465269207b5e5b588f55fda08", size = 181564, upload-time = "2026-11-20T12:58:27.613Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f6/f7/be207468cac6ad79389f36cf1fce4f2836960df91659979ec486c727bb2e/soupsieve-4.1.3-py3-none-any.whl", hash = "sha256:7a390d1a57d1ab7bb228531e9b8a750a5ebf87db774e0ef6faeeac057d22a5bf", size = 59792, upload-time = "2026-11-20T12:58:26.459Z" },
+]
+
+[[package]]
 name = "standardebooks"
 version = "4.1.1"
 source = { registry = "https://pypi.org/simple" }
@@ -757,8 +811,20 @@ dependencies = [
     { name = "standardebooks" },
 ]
 
+[package.dev-dependencies]
+manual = [
+    { name = "beautifulsoup4" },
+    { name = "rst2html5" },
+]
+
 [package.metadata]
 requires-dist = [{ name = "standardebooks", specifier = "==4.1.1" }]
+
+[package.metadata.requires-dev]
+manual = [
+    { name = "beautifulsoup4" },
+    { name = "rst2html5" },
+]
 
 [[package]]
 name = "tinycss2"

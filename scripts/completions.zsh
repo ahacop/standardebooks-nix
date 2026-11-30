@@ -46,7 +46,7 @@ _se_ext() {
           local docs_root
           docs_root=$(se-ext docs --path 2>/dev/null)
           _arguments \
-            '1:subcommand:(index ls search open headings section lines web --path --claude-md --help)' \
+            '1:subcommand:(index ls search rule open headings section lines web --path --claude-md --help)' \
             '*::arg:->docs_args'
           case "$state" in
             docs_args)
@@ -57,7 +57,21 @@ _se_ext() {
                     '-C[Lines of context around match]:n:' \
                     '--scope[Limit to scope dir]:dir:(manual contribute cli third-party)' \
                     '--exclude[Exclude scope dir]:dir:(manual contribute cli third-party)' \
+                    '-A[Lines of context after match]:n:' \
+                    '--after[Lines of context after match]:n:' \
+                    '-B[Lines of context before match]:n:' \
+                    '--before[Lines of context before match]:n:' \
+                    '--prose[Skip matches inside code examples]' \
+                    '--lines[Search the manual line by line]' \
+                    '--files[Print the match count for each file]' \
+                    '--max[Stop after N matches]:n:' \
+                    '--word[Match whole words only]' \
                     '--absolute[Print absolute paths]'
+                  ;;
+                rule)
+                  _arguments \
+                    '--url[Print the web URL of the rule]' \
+                    '1:rule number:'
                   ;;
                 open|headings|section|lines)
                   if [ "$CURRENT" -eq 3 ] && [ -n "$docs_root" ]; then

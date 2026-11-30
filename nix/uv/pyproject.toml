@@ -10,3 +10,6 @@ dependencies = ["standardebooks==4.1.1"]
 [tool.uv.extra-build-dependencies]
 standardebooks = ["setuptools"]
 titlecase = ["setuptools"]
+
+[dependency-groups]
+manual = ["beautifulsoup4", "rst2html5"]

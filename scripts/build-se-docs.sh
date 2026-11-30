@@ -2,48 +2,62 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DOCS_DIR="$REPO_ROOT/docs/se-manual"
-VERSIONS_FILE="$DOCS_DIR/.versions"
+FINAL_DIR="$REPO_ROOT/docs/se-manual"
 TMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TMP_DIR"' EXIT
+DOCS_DIR="$TMP_DIR/se-manual"
+VERSIONS_FILE="$DOCS_DIR/.versions"
 
-# Dependencies: curl, gh, jq, pandoc, se
-for cmd in curl gh jq pandoc se; do
+# Dependencies: curl, gh, git, jq, nix, se
+for cmd in curl gh git jq nix se; do
   if ! command -v "$cmd" &>/dev/null; then
     echo "Error: $cmd is required but not found" >&2
     exit 1
   fi
 done
 
-echo "Building SE docs into $DOCS_DIR"
+echo "Building SE docs into $FINAL_DIR"
 echo ""
 
-# Clean and recreate
-rm -rf "$DOCS_DIR"
 mkdir -p "$DOCS_DIR/manual" "$DOCS_DIR/contribute/how-tos" "$DOCS_DIR/third-party" "$DOCS_DIR/cli"
 
-# ─── 1. Manual (RST from standardebooks/manual at latest tag) ────────────────
+# ─── 1. Manual (built locally with upstream's build-manual at the latest tag) ─
 
-echo "==> Fetching manual..."
+echo "==> Building manual..."
 
 MANUAL_TAG=$(gh api repos/standardebooks/manual/tags --jq '.[0].name')
 echo "    Latest tag: $MANUAL_TAG"
 
-# Download tarball and extract
-gh api "repos/standardebooks/manual/tarball/$MANUAL_TAG" > "$TMP_DIR/manual.tar.gz"
-tar xzf "$TMP_DIR/manual.tar.gz" -C "$TMP_DIR"
-MANUAL_SRC=$(find "$TMP_DIR" -maxdepth 1 -type d -name 'standardebooks-manual-*' | head -1)
+git -c advice.detachedHead=false clone -q --depth 1 --branch "$MANUAL_TAG" \
+  https://github.com/standardebooks/manual "$TMP_DIR/manual-src"
 
-# Convert each RST section to markdown
-for rst_file in "$MANUAL_SRC"/*.rst; do
-  basename=$(basename "$rst_file" .rst)
-  # Skip the index file — we build our own
-  if [ "$basename" = "index" ]; then
-    continue
-  fi
-  echo "    Converting $basename.rst"
-  pandoc -f rst -t gfm --wrap=none "$rst_file" -o "$DOCS_DIR/manual/$basename.md"
-done
+MANUAL_ENV=$(nix build --no-link --print-out-paths "$REPO_ROOT#se-manual-env")
+mkdir -p "$TMP_DIR/manual-html"
+PATH="$MANUAL_ENV/bin:$PATH" python "$TMP_DIR/manual-src/build-manual" \
+  "$TMP_DIR/manual-src" "$TMP_DIR/manual-html"
+
+"$MANUAL_ENV/bin/python" "$REPO_ROOT/scripts/html-to-md.py" \
+  "$TMP_DIR/manual-html" "$DOCS_DIR/manual"
+
+HTML_NUMBERS=$(cat "$TMP_DIR"/manual-html/[0-9]*-*.php \
+  | grep -oE 'id="[0-9]+(\.[0-9]+)*"' | sed -E 's/id="(.*)"/\1/' | sort)
+INDEX_NUMBERS=$(cut -f1 "$DOCS_DIR/manual/rules.tsv" | sort)
+NUMBER_COUNT=$(echo "$HTML_NUMBERS" | grep -c . || true)
+if [ "$NUMBER_COUNT" -lt 500 ]; then
+  echo "Error: build-manual produced only $NUMBER_COUNT rule numbers." >&2
+  echo "Its output format likely changed; update scripts/html-to-md.py." >&2
+  exit 1
+fi
+if [ "$HTML_NUMBERS" != "$INDEX_NUMBERS" ]; then
+  echo "Error: manual/rules.tsv does not hold the same rule numbers as build-manual's HTML:" >&2
+  diff <(echo "$HTML_NUMBERS") <(echo "$INDEX_NUMBERS") | head -20 >&2
+  exit 1
+fi
+if cut -f3 "$DOCS_DIR/manual/rules.tsv" | grep -qx 0; then
+  echo "Error: some rules in manual/rules.tsv have no line number in the markdown." >&2
+  exit 1
+fi
+echo "    $NUMBER_COUNT rule numbers"
 
 # ─── 2. Contribute pages (rendered HTML from standardebooks.org) ─────────────
 
@@ -62,10 +76,9 @@ CONTRIBUTE_PAGES=(
 
 for page in "${CONTRIBUTE_PAGES[@]}"; do
   echo "    Fetching $page"
-  curl -sS "https://standardebooks.org/contribute/$page" \
-    | pandoc -f html -t gfm --wrap=none \
-    | sed '/^<div/d; /^<\/div>/d; s/<a href="#[^"]*" class="heading-permalink"[^>]*><\/a>//g' \
-    > "$DOCS_DIR/contribute/$page.md"
+  curl -fsS "https://standardebooks.org/contribute/$page" -o "$TMP_DIR/$page.html"
+  "$MANUAL_ENV/bin/python" "$REPO_ROOT/scripts/html-to-md.py" page \
+    "$TMP_DIR/$page.html" "$DOCS_DIR/contribute/$page.md"
 done
 
 # How-to pages
@@ -82,10 +95,9 @@ HOWTO_PAGES=(
 
 for page in "${HOWTO_PAGES[@]}"; do
   echo "    Fetching how-tos/$page"
-  curl -sS "https://standardebooks.org/contribute/how-tos/$page" \
-    | pandoc -f html -t gfm --wrap=none \
-    | sed '/^<div/d; /^<\/div>/d; s/<a href="#[^"]*" class="heading-permalink"[^>]*><\/a>//g' \
-    > "$DOCS_DIR/contribute/how-tos/$page.md"
+  curl -fsS "https://standardebooks.org/contribute/how-tos/$page" -o "$TMP_DIR/how-to-$page.html"
+  "$MANUAL_ENV/bin/python" "$REPO_ROOT/scripts/html-to-md.py" page \
+    "$TMP_DIR/how-to-$page.html" "$DOCS_DIR/contribute/how-tos/$page.md"
 done
 
 # ─── 3. b-t-k Hints and Tricks (markdown from GitHub) ────────────────────────
@@ -178,7 +190,7 @@ md_title() {
 
   echo "## Manual of Style (v$MANUAL_TAG)"
   echo ""
-  for f in "$DOCS_DIR"/manual/*.md; do
+  for f in $(printf '%s\n' "$DOCS_DIR"/manual/*.md | sort -V); do
     name=$(basename "$f" .md)
     echo "- [$(md_title "$f")](manual/$name.md)"
   done
@@ -233,8 +245,12 @@ fetched=$(date +%Y-%m-%d)
 EOF
 
 echo ""
+rm -rf "$FINAL_DIR"
+mv "$DOCS_DIR" "$FINAL_DIR"
+VERSIONS_FILE="$FINAL_DIR/.versions"
+
 echo "Done. Versions pinned:"
 cat "$VERSIONS_FILE"
 echo ""
-echo "Docs written to $DOCS_DIR"
-find "$DOCS_DIR" -type f | wc -l | xargs -I{} echo "{} files total"
+echo "Docs written to $FINAL_DIR"
+find "$FINAL_DIR" -type f | wc -l | xargs -I{} echo "{} files total"

@@ -19,9 +19,12 @@ COMMANDS
   (none)                        Alias for `index`
   index                         Show the documentation index (INDEX.md)
   ls                            List all .md files (paths relative to docs root)
-  search [opts] <regex>         Grep all docs (pattern is ERE; see SEARCH OPTIONS)
-  open <file>                   Print a doc file
-  headings <file>               List the headings in a file with line numbers
+  search [opts] <regex>         Search all docs (pattern is ERE; see SEARCH OPTIONS)
+  rule [--url] <number>...      Print manual rules or sections by their numbers,
+                                e.g. 8.7.2.1 (--url prints its web URL instead)
+  open <file>                 Print a doc file
+  headings [<file>]             List the headings in a file with line numbers;
+                                with no file, print an outline of the manual
   section <file> <heading>      Print a single section of a file
   lines <file> <range>          Print a line range with line numbers prefixed
   web [--url] <file>            Open the upstream web page for a doc in the
@@ -32,21 +35,62 @@ COMMANDS
 
 SEARCH OPTIONS
   -C, --context N               Lines of context around each match (default: 2)
+  -A, --after N                 Lines of context after each match
+  -B, --before N                Lines of context before each match
   --scope DIR                   Only search within DIR (manual, contribute, cli,
                                 third-party). Repeatable.
   --exclude DIR                 Exclude DIR. Repeatable.
+  --prose                       Skip matches inside code examples
+  --lines                       Search the manual line by line, like the other
+                                dirs, instead of rule by rule
+  --files, -l, -c               Print the match count for each file and stop
+  --max, -m N                   Stop after N matches (default: 30; 0 for no
+                                limit). When matches are cut, a last line
+                                says how many there were
+  -w, --word                    Match whole words only (as grep -w does)
   --absolute                    Print absolute paths instead of relative
+  -i, -E, -n, -r                Accepted for grep habits; they change nothing
 
-The search pattern is passed through to `grep -E`, so it accepts ERE regex.
-Use alternation with `|` for multi-term queries, e.g.
+Every manual heading and rule starts with its number from standardebooks.org,
+e.g. `### 8.7.5 Quotation marks` and `- 8.7.2.1 If dialog ends in a ...`.
+The numbers come from the manual's own build script, run on its latest tag.
+
+The manual is searched rule by rule, through the index in manual/rules.tsv.
+Each matching rule is printed once, on one line, as
+`<rule> [<heading>] <text of the rule>`. The heading is `section` when the
+match is a section of its own. The text leaves out numbered sub-rules. If the
+text is longer than 300 characters, only the sentences around the match are
+printed, with `…` where text is cut. If the match is only in a code example,
+the matching example line follows as `(in example: ...)`.
+
+Rule hits come in three groups: sections whose title matches, then rules
+whose text matches, then rules that match only in an example. Each group is
+in manual order. Read the full rule with `rule <number>`. The -A, -B, and -C
+options do not apply to rule hits.
+
+In the other dirs, and in the manual with --lines, each matching line is
+printed as `<file>:<lineno>:[<rule> · <heading>] <text>`. The tag names the
+rule and the heading that contain the match. Outside the manual, the tag
+holds only the heading. Context lines are printed as `<file>-<lineno>-<text>`
+with no tag, and `--` separates groups of lines.
+
+The search is case-insensitive. The pattern is an ERE, so use `|` for
+alternation, e.g.
     se-ext docs search 'proper noun|toponym|place name'
+`\b` marks a word boundary, as in grep.
 
 By default, results are ordered: manual > contribute > cli > third-party, and
 paths are printed relative to the docs root. `<file>` accepts either a
 relative path (e.g. `manual/8-typography.md`) or an absolute path.
 
 `section`'s heading is a case-insensitive substring; on miss, the closest
-matching headings are suggested.
+matching headings are suggested. A number such as `8.7` matches only the
+heading with that exact number.
+
+`rule` prints each rule with all of its sub-rules and examples, or a whole
+section when the number belongs to a heading. The first output line is
+`<file>:<lineno>`. If the number does not exist, `rule` lists the numbers
+that do exist under its parent.
 
 `lines`'s range can be `N` (single line), `N-M` (inclusive), or `N+K`
 (K lines starting at N). Output lines are prefixed `<lineno>:` so the
@@ -64,8 +108,14 @@ EXAMPLES
   se-ext docs ls
   se-ext docs search 'blockquote'
   se-ext docs search --scope manual --context 5 'proper noun|toponym'
+  se-ext docs search --files --prose 'abbr'
+  se-ext docs search --scope manual --prose --max 10 -w 'abbr'
+  se-ext docs rule 8.7.2.1
+  se-ext docs rule 8.10.4 8.10.5
+  se-ext docs rule --url 8.7.2.1
   se-ext docs headings manual/4-semantics.md
   se-ext docs section manual/4-semantics.md 'Block-level elements'
+  se-ext docs section manual/8-typography.md 8.7
   se-ext docs lines manual/8-typography.md 413-460
   se-ext docs lines manual/8-typography.md 413+50
   se-ext docs open cli/build.md
@@ -134,22 +184,56 @@ docs instead of fetching from the internet.
 - Index:             `se-ext docs` (or `se-ext docs index`)
 - List all files:    `se-ext docs ls`
 - Search (ERE):      `se-ext docs search '<regex>'`
-                     `se-ext docs search --scope manual --context 5 '<regex>'`
+                     `se-ext docs search --scope manual --prose --max 20 '<regex>'`
+- Count per file:    `se-ext docs search --files '<regex>'`
+- Read rules:        `se-ext docs rule 8.7.2.1` (or several: `rule 8.10.4 8.10.5`)
+- A rule's web URL:  `se-ext docs rule --url 8.7.2.1`
 - Outline a file:    `se-ext docs headings <file>`
-- Extract a section: `se-ext docs section <file> '<heading>'`
+- Manual outline:    `se-ext docs headings` (every numbered section)
+- Extract a section: `se-ext docs section <file> '<heading or number>'`
 - Read line range:   `se-ext docs lines <file> <N-M | N+K | N>`
 - Read a whole file: `se-ext docs open <file>`
 
-Search patterns are passed to `grep -E`, so use `|` for alternation:
-`se-ext docs search 'proper noun|toponym|place name'`. By default, results
-are ordered manual > contribute > cli > third-party. Use `--scope` or
-`--exclude` to filter, and `--context N` to widen surrounding lines.
+Every manual heading and rule starts with its number from standardebooks.org,
+e.g. `### 8.7.5 Quotation marks` and `- 8.7.2.1 If dialog ends in a semicolon`.
+Cite a rule by that number, e.g. "per 8.7.2.1".
 
-Paths emitted by `search` are relative to the docs root; pass them straight
-to `se-ext docs open` / `headings` / `section` / `lines`. The `lines` command
-lets you read any slice of a doc without leaving the CLI, so you should not
-need a generic file-read tool for anything under SE_DOCS. Use `--absolute`
-on `search` if you do need full paths. `<file>` accepts either form.
+A search of the manual returns one line per matching rule, with its number,
+its heading, and its text:
+`8.7.2.1 [8.7 Punctuation and spacing] If dialog ends in a semicolon, …`.
+Numbered sub-rules are not in that line. A long rule shows only the
+sentences around the match, with `…` where text is cut. When only a code
+example matches, the line ends with `(in example: …)`. Sections whose title
+matches come first, then rules whose text matches, then example-only
+matches. Run `se-ext docs rule <number>` to read the full rule. `--lines`
+searches the manual line by line instead.
+
+The other dirs are searched line by line. Each hit has a tag with the heading
+that contains it, e.g.
+`contribute/how-tos/how-to-review-an-ebook-production-for-publication.md:11:[2. Typogrify] Run …`.
+Context lines are printed as
+`file-N-text` and have no tag.
+
+The search is case-insensitive. The pattern is an ERE, so use `|` for
+alternation: `se-ext docs search 'proper noun|toponym|place name'`. Results
+are ordered manual > contribute > cli > third-party. The options are:
+
+- `--scope DIR` and `--exclude DIR` limit the search to some of manual,
+  contribute, cli, and third-party.
+- `-C N` (default 2), `-A N`, and `-B N` set the number of context lines in
+  line-by-line results.
+- `--prose` skips matches inside code examples.
+- `--lines` searches the manual line by line, with context.
+- `--files` prints the match count for each file. Use it to narrow a broad
+  search before you read the hits.
+- `--max N` stops after N matches. The default is 30, and `--max 0` shows
+  all. When matches are cut, the last line says how many there were.
+- `-w` matches whole words. `\b` also works.
+- `--absolute` prints full paths.
+
+Paths in the output are relative to the docs root. Pass them straight to
+`open`, `headings`, `section`, and `lines`. You should not need a generic
+file-read tool for anything under the SE docs root.
 EOF
 }
 
@@ -188,23 +272,277 @@ suggest_headings() {
   ' "$file" | LC_ALL=C sort -rn -k1,1 | head -3 | awk -F'\t' '{ printf "  line %s: %s\n", $2, $3 }'
 }
 
-# Run a search across the configured scope dirs.
-# Globals consumed: pattern, context, scopes (array), absolute.
-run_search() {
-  local search_args=()
-  if [ "$context" -gt 0 ]; then
-    search_args+=(-C "$context")
-  fi
+search_rules() {
+  (cd "$SE_DOCS" && SE_DOCS_PATTERN="$pattern" gawk -v prose="$prose" -v files="$files_only" \
+    -v max="$1" -v word="$word" -v root="$2" '
+BEGIN {
+  FS = "\t"
+  IGNORECASE = 1
+  pat = ENVIRON["SE_DOCS_PATTERN"]
+  gsub(/\\b/, "\\y", pat)
+  if (word) pat = "(^|[^[:alnum:]_])(" pat ")([^[:alnum:]_]|$)"
+}
+{
+  example = ""
+  if (($1 " " $5) !~ pat) {
+    if (prose || $6 == "") next
+    n = split($6, ex, "\037")
+    for (i = 1; i <= n; i++) if (ex[i] ~ pat) { example = ex[i]; break }
+    if (example == "") next
+  }
+  if (files) {
+    if (!($2 in count)) order[++files_seen] = $2
+    count[$2]++
+    next
+  }
+  is_section = (index($4, $1 " ") == 1)
+  label = is_section ? "section" : $4
+  out = $1 " [" label "] " excerpt($5)
+  if (example != "") {
+    group = 3
+    out = out "  (in example: " example ")"
+  } else if (is_section && substr($4, length($1) + 2) ~ pat) {
+    group = 1
+  } else {
+    group = 2
+  }
+  hits[group, ++size[group]] = out
+}
+END {
+  for (i = 1; i <= files_seen; i++) printf "%d\t%s%s\n", count[order[i]], root, order[i]
+  total = 0
+  for (g = 1; g <= 3; g++) {
+    for (i = 1; i <= size[g]; i++) {
+      if (max > 0 && total >= max) break
+      print hits[g, i]
+      total++
+    }
+  }
+  if (!files) print "\034" (size[1] + size[2] + size[3])
+}
+function excerpt(text,   s, e, start, stop, pre, rest, piece, len) {
+  len = length(text)
+  if (len <= 300) return text
+  if (match(text, pat)) { s = RSTART; e = RSTART + RLENGTH } else { s = 1; e = 1 }
+  pre = substr(text, 1, s - 1)
+  start = 1
+  while (match(substr(pre, start), /[.!?] /)) start += RSTART + RLENGTH - 1
+  stop = e - 1
+  do {
+    rest = substr(text, stop + 1)
+    stop = match(rest, /[.!?]( |$)/) ? stop + RSTART : len
+  } while (stop - start < 120 && stop < len)
+  if (stop - start > 300) {
+    if (s - 120 > start) start = s - 120
+    if (start + 300 < stop) stop = start + 300
+  }
+  if (start > 1) while (start < s && substr(text, start - 1, 1) != " ") start++
+  if (stop < len) while (stop > e && substr(text, stop + 1, 1) != " " && substr(text, stop, 1) !~ /[.!?]/) stop--
+  piece = substr(text, start, stop - start + 1)
+  sub(/^ +/, "", piece)
+  sub(/ +$/, "", piece)
+  return (start > 1 ? "… " : "") piece (stop < len ? " …" : "")
+}
+    ' manual/rules.tsv)
+}
 
-  if [ "$absolute" = 1 ]; then
-    local paths=()
-    for s in "${scopes[@]}"; do
-      paths+=("$SE_DOCS/$s")
-    done
-    grep -rniE "${search_args[@]}" -- "$pattern" "${paths[@]}"
-  else
-    (cd "$SE_DOCS" && grep -rniE "${search_args[@]}" -- "$pattern" "${scopes[@]}")
+# Run a search across the configured scope dirs.
+# Globals consumed: pattern, before, after, scopes (array), absolute, prose,
+# files_only, max_hits, word, lines_mode.
+run_search() {
+  local root="" s rule_out="" line_out="" rule_count=0 rule_all=0 line_count=0 line_all=0
+  local line_max="$max_hits" line_scopes=() files=() after_rules=0 line_status=1
+  [ "$absolute" = 1 ] && root="$SE_DOCS/"
+  for s in "${scopes[@]}"; do
+    if [ "$s" = manual ] && [ "$lines_mode" = 0 ] && [ -f "$SE_DOCS/manual/rules.tsv" ]; then
+      rule_out=$(search_rules "$max_hits" "$root")
+      if [ "$files_only" = 0 ]; then
+        rule_all="${rule_out##*$'\034'}"
+        rule_out="${rule_out%$'\034'*}"
+        rule_out="${rule_out%$'\n'}"
+      fi
+      [ -n "$rule_out" ] && rule_count=$(printf '%s\n' "$rule_out" | wc -l)
+    else
+      line_scopes+=("$s")
+    fi
+  done
+  [ -n "$rule_out" ] && printf '%s\n' "$rule_out"
+  if [ "$max_hits" -gt 0 ] && [ "$files_only" = 0 ]; then
+    line_max=$(( max_hits - rule_count ))
+    [ "$line_max" -le 0 ] && line_max=-1
   fi
+  if [ ${#line_scopes[@]} -gt 0 ]; then
+    [ -n "$rule_out" ] && after_rules=1
+    for s in "${line_scopes[@]}"; do
+      while IFS= read -r f; do
+        files+=("$root$f")
+      done < <(cd "$SE_DOCS" && find "$s" -type f -name '*.md' | sort -V)
+    done
+    line_status=0
+    line_out=$(search_lines "$line_max" "$after_rules" "${files[@]}") || line_status=1
+    if [ "$files_only" = 0 ]; then
+      line_all="${line_out##*$'\034'}"
+      line_out="${line_out%$'\034'*}"
+      line_out="${line_out%$'\n'}"
+      line_count=$(printf '%s\n' "$line_out" | grep -c '^[^ ]*:[0-9]*:' || true)
+    fi
+    [ -n "$line_out" ] && printf '%s\n' "$line_out"
+  fi
+  if [ -z "$rule_out" ] && [ "$line_status" != 0 ]; then
+    echo "No matches." >&2
+    return 1
+  fi
+  local shown=$(( rule_count + line_count )) all=$(( rule_all + line_all ))
+  if [ "$files_only" = 0 ] && [ "$all" -gt "$shown" ]; then
+    echo "($shown of $all matches shown. Use --max 0 for all, --files to see where they are, or a narrower pattern.)"
+  fi
+  return 0
+}
+
+search_lines() {
+  local max="$1" after_rules="$2"
+  shift 2
+  (cd "$SE_DOCS" && SE_DOCS_PATTERN="$pattern" gawk -v before="$before" -v after="$after" \
+    -v prose="$prose" -v files="$files_only" -v max="$max" -v word="$word" -v printed="$after_rules" \
+    '
+BEGIN {
+  IGNORECASE = 1
+  pat = ENVIRON["SE_DOCS_PATTERN"]
+  gsub(/\\b/, "\\y", pat)
+  if (word) pat = "(^|[^[:alnum:]_])(" pat ")([^[:alnum:]_]|$)"
+  total = 0
+  any = 0
+}
+FNR == 1 {
+  if (NR > 1) flush()
+  cur = FILENAME
+  n = 0; incode = 0; depth = 0; hcount = 0
+  delete lines; delete code; delete label
+}
+{
+  n = FNR
+  lines[n] = $0
+  if ($0 ~ /^ *```/) {
+    code[n] = 1
+    incode = !incode
+  } else {
+    code[n] = incode
+  }
+  if (!code[n] && $0 ~ /^#+ /) {
+    match($0, /^#+/)
+    lvl = RLENGTH
+    htext[lvl] = substr($0, lvl + 2)
+    for (l = lvl + 1; l <= 6; l++) delete htext[l]
+    hcount = lvl
+    depth = 0
+  } else if (!code[n] && $0 ~ /[^ ]/) {
+    match($0, /^ */)
+    ind = RLENGTH
+    num = ""
+    if (match($0, /^ *- [0-9]+(\.[0-9]+)+ /)) {
+      num = substr($0, ind + 3)
+      sub(/ .*/, "", num)
+    }
+    while (depth > 0 && sind[depth] >= ind) depth--
+    if (num != "") {
+      depth++
+      sind[depth] = ind
+      snum[depth] = num
+    }
+  }
+  h = ""
+  for (l = hcount; l >= 1; l--) if (l in htext) { h = htext[l]; break }
+  if (depth > 0) label[n] = snum[depth] (h != "" ? " · " h : "")
+  else label[n] = h
+}
+END {
+  if (NR > 0) flush()
+  if (!files) print "\034" found
+  if (!any) exit 1
+}
+function flush(   i, j, count, prev, hits, show) {
+  count = 0
+  for (i = 1; i <= n; i++) {
+    hits[i] = 0
+    if ((lines[i] ~ pat) && !(prose && code[i])) found++
+    else continue
+    if (max < 0 || (max > 0 && total >= max)) continue
+    {
+      hits[i] = 1
+      count++
+      if (!files) total++
+    }
+  }
+  if (count == 0) return
+  any = 1
+  if (files) {
+    printf "%d\t%s\n", count, cur
+    return
+  }
+  for (i = 1; i <= n; i++) {
+    if (!hits[i]) continue
+    for (j = i - before; j <= i + after; j++) if (j >= 1 && j <= n) show[j] = 1
+  }
+  prev = -1
+  for (i = 1; i <= n; i++) {
+    if (!(i in show)) continue
+    if (printed && i != prev + 1) print "--"
+    if (hits[i]) printf "%s:%d:%s%s\n", cur, i, (label[i] != "" ? "[" label[i] "] " : ""), lines[i]
+    else printf "%s-%d-%s\n", cur, i, lines[i]
+    printed = 1
+    prev = i
+  }
+}
+    ' "$@")
+}
+
+print_rule() {
+  local num="$1" index row parent children rel start file
+  index="$SE_DOCS/manual/rules.tsv"
+  row=$(gawk -F'\t' -v n="$num" '$1 == (n "") { print $2 "\t" $3; exit }' "$index")
+  if [ -z "$row" ]; then
+    echo "Error: the manual has no rule $num" >&2
+    parent="${num%.*}"
+    [ "$parent" = "$num" ] && parent=""
+    children=$(gawk -F'\t' -v p="$parent" '
+      { k = split($1, a, ".") }
+      p == "" && k == 1 { print $1; next }
+      p != "" && index($1, p ".") == 1 && k == split(p, b, ".") + 1 { print $1 }
+    ' "$index" | sort -V | tr '\n' ' ')
+    if [ -n "$children" ]; then
+      echo "Numbers under ${parent:-the manual}: $children" >&2
+    fi
+    return 1
+  fi
+  rel="${row%%$'\t'*}"
+  start="${row##*$'\t'}"
+  file="$SE_DOCS/$rel"
+  if [ "$url_only" = 1 ]; then
+    printf '%s#%s\n' "$(doc_web_url "$file")" "$num"
+    return 0
+  fi
+  gawk -v start="$start" -v rel="$rel" '
+    NR < start { next }
+    NR == start {
+      if ($0 ~ /^#+ /) { kind = "h"; match($0, /^#+/); depth = RLENGTH }
+      else { kind = "r"; match($0, /^ */); ind = RLENGTH }
+      buf[++k] = $0; next
+    }
+    kind == "h" {
+      if ($0 ~ /^#+ /) { match($0, /^#+/); if (RLENGTH <= depth) exit }
+      buf[++k] = $0; next
+    }
+    {
+      if ($0 ~ /^#+ /) exit
+      if ($0 ~ /[^ ]/) { match($0, /^ */); if (RLENGTH <= ind) exit }
+      buf[++k] = $0
+    }
+    END {
+      while (k > 0 && buf[k] !~ /[^ ]/) k--
+      printf "%s:%d\n", rel, start
+      for (i = 1; i <= k; i++) print buf[i]
+    }
+  ' "$file"
 }
 
 case "${1:-}" in
@@ -225,16 +563,42 @@ case "${1:-}" in
   search)
     shift
     pattern=""
-    context=2
+    before=2
+    after=2
     absolute=0
+    prose=0
+    files_only=0
+    lines_mode=0
+    max_hits=30
+    word=0
     scopes=()
     excludes=()
     while [ $# -gt 0 ]; do
       case "$1" in
         -C|--context)
-          context="$2"; shift 2 ;;
+          before="$2"; after="$2"; shift 2 ;;
         --context=*)
-          context="${1#--context=}"; shift ;;
+          before="${1#--context=}"; after="$before"; shift ;;
+        -C[0-9]*)
+          before="${1#-C}"; after="$before"; shift ;;
+        -A|--after)
+          after="$2"; shift 2 ;;
+        -B|--before)
+          before="$2"; shift 2 ;;
+        --lines)
+          lines_mode=1; shift ;;
+        --prose)
+          prose=1; shift ;;
+        --files|-l|-c)
+          files_only=1; shift ;;
+        --max|-m)
+          max_hits="$2"; shift 2 ;;
+        --max=*)
+          max_hits="${1#--max=}"; shift ;;
+        -w|--word)
+          word=1; shift ;;
+        -i|-E|-n|-r|-in|-ni|-iE|-Ei)
+          shift ;;
         --scope)
           scopes+=("$2"); shift 2 ;;
         --scope=*)
@@ -269,10 +633,12 @@ case "${1:-}" in
       exit 1
     fi
 
-    if ! [[ "$context" =~ ^[0-9]+$ ]]; then
-      echo "se-ext docs search: --context expects a non-negative integer (got '$context')" >&2
-      exit 1
-    fi
+    for value in "$before" "$after" "$max_hits"; do
+      if ! [[ "$value" =~ ^[0-9]+$ ]]; then
+        echo "se-ext docs search: -A, -B, -C, and --max expect a non-negative integer (got '$value')" >&2
+        exit 1
+      fi
+    done
 
     # Build effective scope list.
     if [ ${#scopes[@]} -eq 0 ]; then
@@ -318,8 +684,11 @@ case "${1:-}" in
     ;;
   headings)
     if [ -z "${2:-}" ]; then
-      echo "Usage: se-ext docs headings <file>" >&2
-      exit 1
+      gawk -F'\t' 'index($4, $1 " ") == 1 {
+        depth = split($1, parts, ".")
+        printf "%*s%s\n", 2 * (depth - 1), "", $4
+      }' "$SE_DOCS/manual/rules.tsv"
+      exit 0
     fi
     if ! file=$(resolve_doc "$2"); then
       echo "Error: $2 not found in docs" >&2
@@ -336,13 +705,15 @@ case "${1:-}" in
       echo "Error: $2 not found in docs" >&2
       exit 1
     fi
-    output=$(awk -v target="$3" '
+    numeric=0
+    [[ "$3" =~ ^[0-9]+(\.[0-9]+)*$ ]] && numeric=1
+    output=$(awk -v target="$3" -v numeric="$numeric" '
       /^#+ / {
         match($0, /^#+/)
         level = RLENGTH
         htext = substr($0, level + 2)
         if (found && level <= depth) { exit }
-        if (!found && index(tolower(htext), tolower(target)) > 0) {
+        if (!found && (numeric ? (htext == target || index(htext, target " ") == 1) : index(tolower(htext), tolower(target)) > 0)) {
           found = 1
           depth = level
         }
@@ -359,6 +730,43 @@ case "${1:-}" in
       exit 1
     fi
     printf '%s\n' "$output"
+    ;;
+  rule)
+    shift
+    url_only=0
+    nums=()
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --url) url_only=1; shift ;;
+        -*)
+          echo "se-ext docs rule: unknown option '$1'" >&2
+          exit 1 ;;
+        *)
+          nums+=("$1"); shift ;;
+      esac
+    done
+    if [ ${#nums[@]} -eq 0 ]; then
+      echo "Usage: se-ext docs rule [--url] <number>..." >&2
+      echo "Example: se-ext docs rule 8.10.4 8.10.5" >&2
+      exit 1
+    fi
+    status=0
+    first=1
+    for num in "${nums[@]}"; do
+      num="${num#§}"
+      num="${num%.}"
+      if ! [[ "$num" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+        echo "Error: '$num' is not a rule number, e.g. 8.7.2.1" >&2
+        status=1
+        continue
+      fi
+      if [ "$first" = 0 ] && [ "$url_only" = 0 ]; then
+        echo
+      fi
+      first=0
+      print_rule "$num" || status=1
+    done
+    exit "$status"
     ;;
   lines)
     if [ -z "${2:-}" ] || [ -z "${3:-}" ]; then

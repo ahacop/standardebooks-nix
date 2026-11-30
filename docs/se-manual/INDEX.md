@@ -5,16 +5,16 @@ Built by `scripts/build-se-docs.sh`. Check for updates with `scripts/check-se-do
 
 ## Manual of Style (v1.9.1)
 
-- [Art and Images](manual/10-art-and-images.md)
-- [XHTML, CSS, and SVG Code Style](manual/1-code-style.md)
-- [Filesystem Layout and File Naming Conventions](manual/2-filesystem.md)
-- [The Structure of an Ebook](manual/3-the-structure-of-an-ebook.md)
-- [Semantics](manual/4-semantics.md)
-- [General XHTML and CSS Patterns](manual/5-general-xhtml-and-css-patterns.md)
-- [Standard Ebooks Section Patterns](manual/6-standard-ebooks-section-patterns.md)
-- [High Level Structural Patterns](manual/7-high-level-structural-patterns.md)
-- [Typography](manual/8-typography.md)
-- [Metadata](manual/9-metadata.md)
+- [1 XHTML, CSS, and SVG Code Style](manual/1-code-style.md)
+- [2 Filesystem Layout and File Naming Conventions](manual/2-filesystem.md)
+- [3 The Structure of an Ebook](manual/3-the-structure-of-an-ebook.md)
+- [4 Semantics](manual/4-semantics.md)
+- [5 General XHTML and CSS Patterns](manual/5-general-xhtml-and-css-patterns.md)
+- [6 Standard Ebooks Section Patterns](manual/6-standard-ebooks-section-patterns.md)
+- [7 High Level Structural Patterns](manual/7-high-level-structural-patterns.md)
+- [8 Typography](manual/8-typography.md)
+- [9 Metadata](manual/9-metadata.md)
+- [10 Art and Images](manual/10-art-and-images.md)
 
 ## Contribute Guides
 

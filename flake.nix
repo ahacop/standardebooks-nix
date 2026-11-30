@@ -124,6 +124,12 @@
               '';
             });
 
+            docutils = prev.docutils.overrideAttrs (old: {
+              postInstall = (old.postInstall or "") + ''
+                rm -f $out/bin/rst2html5
+              '';
+            });
+
             cffi = prev.cffi.overrideAttrs (old: {
               nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.autoPatchelfHook ];
               buildInputs = (old.buildInputs or [ ]) ++ [
@@ -146,6 +152,10 @@
               );
 
           seVenv = pythonSet.mkVirtualEnv "se-env" workspace.deps.default;
+
+          seManualEnv = pythonSet.mkVirtualEnv "se-manual-env" (
+            workspace.deps.default // { standardebooks-nix = [ "manual" ]; }
+          );
 
           # cairocffi resolves libcairo via ctypes.find_library at runtime.
           # Scope LD_LIBRARY_PATH to the `se` wrapper only — do NOT export it
@@ -311,6 +321,7 @@
           packages = {
             default = se-ext;
             inherit se se-ext;
+            se-manual-env = seManualEnv;
           };
 
           apps.default = {

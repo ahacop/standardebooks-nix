@@ -19,17 +19,17 @@ _se_ext() {
       ;;
     docs)
       if [ "$COMP_CWORD" -eq 2 ]; then
-        COMPREPLY=($(compgen -W "index ls search open headings section lines web --path --claude-md --help" -- "$cur"))
+        COMPREPLY=($(compgen -W "index ls search rule open headings section lines web --path --claude-md --help" -- "$cur"))
       else
         case "${COMP_WORDS[2]}" in
           search)
             case "$prev" in
               --scope|--exclude)
                 COMPREPLY=($(compgen -W "manual contribute cli third-party" -- "$cur")) ;;
-              -C|--context)
+              -C|--context|-A|--after|-B|--before|-m|--max)
                 COMPREPLY=() ;;
               *)
-                COMPREPLY=($(compgen -W "--context --scope --exclude --absolute" -- "$cur")) ;;
+                COMPREPLY=($(compgen -W "--context --after --before --scope --exclude --prose --lines --files --max --word --absolute" -- "$cur")) ;;
             esac
             ;;
           open|headings|section|lines)
