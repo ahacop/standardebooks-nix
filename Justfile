@@ -27,3 +27,12 @@ update VERSION:
     cd "$(git rev-parse --show-toplevel)"
     nix build .#se
     ./result/bin/se -v
+
+[doc("Report which local SE docs are older than their upstream sources")]
+check-docs:
+    bash scripts/check-se-docs.sh
+
+[doc("Download the SE docs again into docs/se-manual")]
+update-docs:
+    bash scripts/build-se-docs.sh
+    git diff --stat -- docs/se-manual

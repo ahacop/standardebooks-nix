@@ -31,5 +31,5 @@ slice) or `section <file> '<heading>'` (to read a full section).
 
 ## Maintainer Scripts
 
-- `scripts/build-se-docs.sh` — rebuild the docs from upstream sources
-- `scripts/check-se-docs.sh` — check if docs are outdated
+- `just update-docs` (`scripts/build-se-docs.sh`) — rebuild the docs from upstream sources
+- `just check-docs` (`scripts/check-se-docs.sh`) — check if docs are outdated
