@@ -5,7 +5,7 @@ A book’s cover is an important part of the Standard Ebooks mission, to create 
 
 Before you read
 
-**Make sure to read the [Standard Ebooks Manual of Style](https://standardebooks.org/manual/latest) before consulting this guide, and DO NOT add any artwork to your project until it has been approved or you may need to rebase your project.**
+**Make sure to read the [Standard Ebooks Manual of Style](/manual/latest) before consulting this guide, and DO NOT add any artwork to your project until it has been approved or you may need to rebase your project.**
 
 Table of Contents
 
@@ -201,7 +201,7 @@ Our [searchable database of public domain art](/artworks).
 
 ### 2. Museums with CC0 collections
 
-Only images in our [list of approved museums](https://standardebooks.org/manual/latest/10-art-and-images#10.3.3.7.4) can be used without further research. These museums have explicitly released their images under the CC0 license. Not every painting at every listed museum is CC0; you must confirm the presence of a CC0 deed for the specific image you want to use. Museums not in our list may not be used as public domain proof.
+Only images in our [list of approved museums](/manual/latest/10-art-and-images#10.3.3.7.4) can be used without further research. These museums have explicitly released their images under the CC0 license. Not every painting at every listed museum is CC0; you must confirm the presence of a CC0 deed for the specific image you want to use. Museums not in our list may not be used as public domain proof.
 
 
 

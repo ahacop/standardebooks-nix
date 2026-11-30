@@ -20,7 +20,7 @@ As you can see, there is a red line showing the journey, and an accompanying leg
 
 What we need to do before trying to trace the map is to separate out the red lines showing the route from the black lines of the underlying map. We need to end up with two images, one with the red and one with the black.
 
-To do this, I duplicate the source image and then replace the colors I don’t want in each one with the background color. To demonstrate, I’ll use the open-source [GIMP graphics program](https://www.gimp.org/), but any graphics program which can replace one color with another would be suitable.
+To do this, I duplicate the source image and then replace the colors I don’t want in each one with the background color. To demonstrate, I’ll use the open source [GIMP graphics program](https://www.gimp.org/), but any graphics program which can replace one color with another would be suitable.
 
 Open the source file in your editor and immediately duplicate the image layer. If you can rename the layers, call one of them “red-layer” and the other “black-layer”.
 
@@ -54,7 +54,7 @@ When that’s done to your satisfaction, export each layer separately as a PNG i
 
 ## 3. Vectorize the images
 
-You can use the open-source application [Inkscape](https://inkscape.org/) to trace the bitmaps you’ve created and turn them into vectors, and export them as an SVG.
+You can use the open source application [Inkscape](https://inkscape.org/) to trace the bitmaps you’ve created and turn them into vectors, and export them as an SVG.
 
 Use File → Import in Inkscape to open both the red and black PNG images, which will appear as separate layers. Rename the layers appropriately.
 

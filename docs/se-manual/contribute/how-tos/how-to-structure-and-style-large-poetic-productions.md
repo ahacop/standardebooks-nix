@@ -5,7 +5,7 @@ The presentation of poems can take various styles and forms. Unlike prose, the s
 
 Before you read
 
-**Before consulting this guide, make sure to read the [Standard Ebooks Manual of Style](https://standardebooks.org/manual/latest) on the structural patterns, semantics, and CSS of poetry, verse, and songs.**
+**Before consulting this guide, make sure to read the [Standard Ebooks Manual of Style](/manual/latest) on the structural patterns, semantics, and CSS of poetry, verse, and songs.**
 
 Table of Contents
 
@@ -104,7 +104,7 @@ If you’re not sure about whether it makes sense to modernize a specific word, 
 
 ### Modernize prose frontmatter and backmatter
 
-Prose elements, such as poem titles, dedications, prefaces, and endnotes should have spelling, hyphenation, spacing in select words modernized as normal. See the step “[Modernizing Spelling and Hyphenation](https://standardebooks.org/contribute/producing-an-ebook-step-by-step#modernize)” in the Step by Step guide.
+Prose elements, such as poem titles, dedications, prefaces, and endnotes should have spelling, hyphenation, spacing in select words modernized as normal. See the step “[Modernizing Spelling and Hyphenation](/contribute/producing-an-ebook-step-by-step#modernize)” in the Step by Step guide.
 
 You can target specific files with the **`se`**` modernize-spelling` tool.
 

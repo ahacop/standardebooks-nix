@@ -69,7 +69,7 @@ There are several elements in the metadata describing the publication date, upda
 
 1.  The `<meta property="title-type" refines="#title">main</meta>` element identifies the main part of the title.
 2.  A second `<dc:title id="subtitle">` element contains the subtitle, and is refined with `<meta property="title-type" refines="#subtitle">subtitle</meta>`.
-3.  A third `<dc:title id="fulltitle">` element contains the complete title on one line, with the main title and subtitle separated by a colon and space, and is refined with `<meta property="title-type" refines="#fulltitle">extended</meta>`.
+3.  A third `<dc:title id="fulltitle">` element contains the complete title on one line, with the main title and subtitle separated by a colon and space, and is refined with `<meta property="title-type" refines="#fulltitle">expanded</meta>`.
 4.  All three `<dc:title>` elements have an accompanying `<meta property="file-as">` element, even if the `file-as` value is the same as the title.
 
 ``` html
@@ -86,7 +86,7 @@ There are several elements in the metadata describing the publication date, upda
 <meta property="title-type" refines="#subtitle">subtitle</meta>
 <dc:title id="fulltitle">The Man Who Was Thursday: A Nightmare</dc:title>
 <meta property="file-as" refines="#fulltitle">Man Who Was Thursday, The</meta>
-<meta property="title-type" refines="#fulltitle">extended</meta>
+<meta property="title-type" refines="#fulltitle">expanded</meta>
 ```
 
 ### Books with a more popular alternate title
@@ -209,15 +209,15 @@ Along with the Library of Congress categories, a set of SE subjects is included 
 
 ## Book descriptions
 
-An ebook has two kinds of descriptions: a short `<dc:description>` element, and a much longer `<meta property="se:long-description">` element.
+An ebook has two kinds of descriptions: a short `<dc:abstract>` element, and a much longer `<dc:description>` element.
 
-### The short description
+### The abstract
 
-The `<dc:description>` element contains a short, single-sentence summary of the ebook.
+The `<dc:abstract>` element contains a short, single-sentence summary of the ebook.
 
-1.  The description is a single complete sentence ending in a period, not a sentence fragment or restatement of the title.
+1.  The abstract is a single complete sentence ending in a period, not a sentence fragment or restatement of the title.
 
-2.  The description summarizes the main theme or plot thread in the book, in an active voice, without using proper names.
+2.  The abstract summarizes the main theme or plot thread in the book, in an active voice, without using proper names.
 
     <div class="wrong">
 
@@ -244,17 +244,17 @@ The `<dc:description>` element contains a short, single-sentence summary of the 
     </div>
 
     > [!TIP]
-    > Exceptions for proper names can be made for well-known people with which the reader can be assumed to be familiar, e.g. Julius Caesar. A rule of thumb is that if replacing a famous proper name with a general description would be surprising, then consider keeping the proper name. For example, if you wrote `A famous Roman general recounts the Gallic Wars` then a reader might be surprised to learn that the description refers to not just *any* famous Roman general... but to one of the most important figures in all of Western history!
+    > Exceptions for proper names can be made for well-known people with which the reader can be assumed to be familiar, e.g. Julius Caesar. A rule of thumb is that if replacing a famous proper name with a general description would be surprising, then consider keeping the proper name. For example, if you wrote `A famous Roman general recounts the Gallic Wars` then a reader might be surprised to learn that the abstract refers to not just *any* famous Roman general... but to one of the most important figures in all of Western history!
 
-3.  For collections, compilations, and omnibuses, a sentence fragment is acceptable as a description.
+3.  For collections, compilations, and omnibuses, a sentence fragment is acceptable as an abstract.
 
-4.  The description is typogrified, i.e. it contains Unicode curly quotes, em dashes, and the like.
+4.  The abstract is typogrified, i.e. it contains Unicode curly quotes, em dashes, and the like.
 
-### The long description
+### The description
 
-The `<meta property="se:long-description">` element contains a much longer description of the ebook.
+The `<dc:description>` element contains a much longer description of the ebook compared to the abstract.
 
-1.  The long description is a non-biased, encyclopedia-like description of the book, including any relevant publication history, backstory, or historical notes. It is as detailed as possible without giving away plot spoilers. It does not impart the producer’s opinions of the book, or include content warnings. Think along the lines of a Wikipedia-like summary of the book and its history, *but under no circumstances can a producer copy and paste from Wikipedia!* (Wikipedia licenses articles under a CC license which is incompatible with Standard Ebooks’ CC0 public domain dedication.)
+1.  The description is a non-biased, encyclopedia-like description of the book, including any relevant publication history, backstory, or historical notes. It is as detailed as possible without giving away plot spoilers. It does not impart the producer’s opinions of the book, or include content warnings. It does not include general biographical information about the author, unless that information is directly relevant to this particular book. Think along the lines of a Wikipedia-like summary of the book and its history, *but under no circumstances can a producer copy and paste from Wikipedia!* (Wikipedia licenses articles under a CC license which is incompatible with Standard Ebooks’ CC0 public domain dedication.)
 
     <div class="tip">
 
@@ -278,22 +278,24 @@ The `<meta property="se:long-description">` element contains a much longer descr
 
     </div>
 
-2.  The long description is typogrified, i.e. it contains Unicode curly quotes, em dashes, and the like.
+2.  The description is typogrified, i.e. it contains Unicode curly quotes, em dashes, and the like.
 
-3.  The long description is in *escaped* HTML, with the HTML beginning on its own line after the `<meta property="se:long-description">` element.
+3.  The description is in *escaped* HTML, with the HTML beginning on its own line after the `<dc:description>` element.
 
     > [!TIP]
-    > The `se clean` tool will escape HTML in the long description for you. You can write regular HTML in the long description, then run `se clean` to escape it automatically.
+    > The `se clean` tool will escape HTML in the description for you. You can write regular HTML in the description, then run `se clean` to escape it automatically.
 
-4.  Long description HTML follows the [general code style conventions](/manual/VERSION/1-code-style).
+4.  The description begins with a `<p>` element, and can only contain `<p>`, `<i>`, `<em>`, `<b>`, `<strong>`, `<u>`, `<s>`, and `<a>`. The only permitted attribute is `a@href`.
 
-5.  The first occurrence of the author’s name is linked to the Standard Ebooks author page. For example, for Arthur Conan Doyle this would look like `<a href="https://standardebooks.org/ebooks/arthur-conan-doyle">Arthur Conan Doyle</a>`. If the long description references other authors, books and story collections that already have pages on Standard Ebooks then the first occurrence of these are linked as well.
+5.  The description HTML follows the [general code style conventions](/manual/VERSION/1-code-style).
 
-6.  The long description does not contain external links other than links to other Standard Ebooks books or authors.
+6.  The first occurrence of the author’s name is linked to the Standard Ebooks author page. For example, for Arthur Conan Doyle this would look like `<a href="https://standardebooks.org/ebooks/arthur-conan-doyle">Arthur Conan Doyle</a>`. If the description references other authors, books and story collections that already have pages on Standard Ebooks then the first occurrence of these are linked as well.
+
+7.  The description does not contain external links other than links to other Standard Ebooks books or authors.
 
 ## Book language
 
-1.  The `<dc:language>` element follows the long description block. It contains the [IETF language tag](https://en.wikipedia.org/wiki/IETF_language_tag) for the language that the work is in.
+1.  The `<dc:language>` element follows the description block. It contains the [IETF language tag](https://en.wikipedia.org/wiki/IETF_language_tag) for the language that the work is in.
 2.  If a book contains files that are in a variety of languages or dialects, then `<dc:language>` is set to the predominant language of the book.
 
 ## Book transcription and page scan sources
@@ -473,7 +475,7 @@ These elements describe the SE producer who produced the ebook for the Standard 
 4.  If the producer’s personal homepage is known, the element `<link href="<URL>" refines="#producer-1" rel="schema:url">` is included, whose value is the URL of the transcriber’s homepage. The URL must link to a personal homepage only; no products, services, or other endorsements, commercial or otherwise.
 5.  The [MARC relator tags](https://www.loc.gov/marc/relators/relacode.html) for the SE producer usually include all of the following:
     - `bkp`: The producer produced the ebook as `role`.
-    - `blw`: The producer wrote the blurb (the long description) as `role`.
+    - `blw`: The producer wrote the blurb (the description) as `role`.
     - `cov`: The producer selected the cover art as `role`.
     - `mrk`: The producer wrote the HTML markup for the ebook as `role`.
     - `pfr`: The producer proofread the ebook as `role`.

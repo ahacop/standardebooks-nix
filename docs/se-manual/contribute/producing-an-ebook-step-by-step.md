@@ -142,6 +142,8 @@ You’ll enter a link to the page scans you used in the `content.opf` metadata a
 
 If you’re looking to submit your ebook to Standard Ebooks, contact the [mailing list](https://groups.google.com/g/standardebooks) to pitch the ebook you’ve selected, *before you begin production*. Include links to the transcription and scans you found. If you are producing this ebook for yourself, not for release at Standard Ebooks, you can skip this step.
 
+After the Editor-in-Chief approves your project, post a link to your GitHub repository so that your project can be added to our project tracker. At that point, your project will be assigned a manager (who will answer your questions during the production process) and a reviewer (who will review your work before the publication process).
+
 
 
 ## 5. Create a Standard Ebooks epub skeleton
@@ -443,7 +445,7 @@ Adding semantics means two things:
 
 2.  Using the [epub3 semantic inflection language](http://www.idpf.org/epub/30/spec/epub30-contentdocs.html#sec-xhtml-semantic-inflection) to add deeper meaning to elements.
 
-    Currently we use a mix of [epub3 structural semantics](http://www.idpf.org/epub/vocab/structure/), [z3998 structural semantics](http://www.daisy.org/z3998/2012/vocab/structure/) for when the epub3 vocabulary isn’t enough, and our own [S.E. semantics](/vocab/1.0) for when z3998 isn’t enough.
+    Currently we use a mix of [epub3 structural semantics](http://www.idpf.org/epub/vocab/structure/), [z3998 structural semantics](https://daisy.org/activities/standards/daisy/z39-98-2012/z39-98-2012-structural-semantics-vocabulary/) for when the epub3 vocabulary isn’t enough, and our own [S.E. semantics](/vocab/1.0) for when z3998 isn’t enough.
 
 Use **`se`**` semanticate` to do some common cases for you:
 

@@ -5,7 +5,7 @@ Producing plays or structuring dramatic dialog sections can be daunting due to t
 
 Before you read
 
-**Make sure to read the [Standard Ebooks Manual of Style](https://standardebooks.org/manual/latest) on drama structural patterns, semantics, and CSS before consulting this guide.**
+**Make sure to read the [Standard Ebooks Manual of Style](/manual/latest) on drama structural patterns, semantics, and CSS before consulting this guide.**
 
 Table of Contents
 
@@ -293,7 +293,7 @@ In certain complex plays, you may encounter a mix of prose and verse in a charac
 
 ### Stichomythia
 
-*Stichomythia* is a technique used in drama where two speakers engage in a rapid or intense exchange of alternating dialog. Here is an example found in William Shakespeare’s *[A Midsummer Night’s Dream](https://standardebooks.org/ebooks/william-shakespeare/a-midsummer-nights-dream)*.
+*Stichomythia* is a technique used in drama where two speakers engage in a rapid or intense exchange of alternating dialog. Here is an example found in William Shakespeare’s *[A Midsummer Night’s Dream](/ebooks/william-shakespeare/a-midsummer-nights-dream)*.
 
 <figure class="full-width">
 <img src="images/drama-formatting-1.png" alt="Five sections of dialog use stichomythia. The second section of dialog continues where the first section has left off. This pattern continues and creates a staircase effect." />

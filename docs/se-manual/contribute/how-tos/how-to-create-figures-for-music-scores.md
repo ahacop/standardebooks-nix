@@ -1,7 +1,7 @@
 
 # How to Create Figures for Music Scores
 
-Standard Ebooks handles instances of music notation in books by recreating them in a modern score editor and embedding them as SVG files much as any other illustration. To explain the process, let us consider the example of [*Man and Superman*](https://standardebooks.org/ebooks/george-bernard-shaw/man-and-superman), which has three instances of music notation.
+Standard Ebooks handles instances of music notation in books by recreating them in a modern score editor and embedding them as SVG files much as any other illustration. To explain the process, let us consider the example of [*Man and Superman*](/ebooks/george-bernard-shaw/man-and-superman), which has three instances of music notation.
 
 
 ## 1. Finding sources
@@ -50,7 +50,7 @@ At this stage, final visual changes are made. The final rests and bars at the en
 
 ## 4. Prepare the SVG file
 
-As initially prepared by Inkscape or your vector graphics editor of choice, the SVG is unlikely to be in good shape. Any transformations need to be applied, all colour needs to be removed to allow for readers with an inverted color scheme, and the header needs to be corrected. For the complete SE guidance on SVG files, see [section 10.2 of the manual](https://standardebooks.org/manual/1.8.1/10-art-and-images#10.2).
+As initially prepared by Inkscape or your vector graphics editor of choice, the SVG is unlikely to be in good shape. Any transformations need to be applied, all colour needs to be removed to allow for readers with an inverted color scheme, and the header needs to be corrected. For the complete SE guidance on SVG files, see [section 10.2 of the manual](/manual/1.8.1/10-art-and-images#10.2).
 
 
 ### Applying transformations
@@ -87,8 +87,8 @@ The header of the SVG should include minimal basic information, and a title. In 
 
 ## 5. Insert the music as a figure and add a List of Illustrations
 
-Once the music is ready, it is inserted like any other image. For full guidance, see [section 7.8](https://standardebooks.org/manual/latest/7-high-level-structural-patterns#7.8) of the manual.
+Once the music is ready, it is inserted like any other image. For full guidance, see [section 7.8](/manual/latest/7-high-level-structural-patterns#7.8) of the manual.
 
-As this is an illustration, a List of Illustrations is needed. For full guidance, see [section 7.9 of the manual](https://standardebooks.org/manual/latest/7-high-level-structural-patterns#7.9).
+As this is an illustration, a List of Illustrations is needed. For full guidance, see [section 7.9 of the manual](/manual/latest/7-high-level-structural-patterns#7.9).
 
 
